@@ -1656,7 +1656,7 @@
                       @if($itemCount > 1)
                         <div style="font-size: 11.5px; color: #64748B; font-weight: 600;">+{{ $itemCount - 1 }} barang lainnya ({{ $itemCount }} barang)</div>
                       @else
-                        <div style="font-size: 11.5px; color: #64748B;">Keperluan: {{ Str::limit($t->keperluan, 45) }}</div>
+                        <div style="font-size: 11.5px; color: #64748B; font-weight: 600;">1 jenis barang</div>
                       @endif
                     </td>
                     <td>
@@ -1683,11 +1683,6 @@
                         <span class="pill-status pill-red">Ditolak</span>
                       @else
                         <span class="pill-status pill-blue">{{ ucwords(str_replace('_', ' ', $t->status)) }}</span>
-                      @endif
-                      @if(!empty($t->status_breakdown))
-                        <div class="status-breakdown-note">
-                          {{ $t->status_breakdown }}
-                        </div>
                       @endif
                     </td>
                     <td style="text-align:center;">

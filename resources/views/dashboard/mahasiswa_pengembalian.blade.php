@@ -741,7 +741,7 @@
     /* MAIN PENGEMBALIAN LAYOUT (FIGMA COLUMN 3) */
     .return-grid-layout {
       display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
+      grid-template-columns: 1fr;
       gap: 18px;
     }
 
@@ -1599,6 +1599,7 @@
                   <th>Barang &amp; Ruangan</th>
                   <th>Jumlah</th>
                   <th>Catatan Kondisi</th>
+                  <th>Tgl Kembali</th>
                   <th style="text-align:center;">Status</th>
                 </tr>
               </thead>
@@ -1612,6 +1613,9 @@
                     </td>
                     <td style="white-space: nowrap;">{{ $pf->jumlah }} Unit</td>
                     <td style="color: #475569; max-width: 280px;">{{ Str::limit($pf->catatan_kondisi_kembali, 65) }}</td>
+                    <td style="white-space: nowrap;">
+                      {{ $pf->tgl_kembali_aktual ? date('d M Y', strtotime($pf->tgl_kembali_aktual)) : date('d M Y', strtotime($pf->updated_at)) }}
+                    </td>
                     <td style="text-align:center;">
                       <span class="pill-green" style="background:#EFF6FF; color:#1D4ED8; border-color:#BFDBFE;">Menunggu Cek Fisik</span>
                     </td>
@@ -1755,50 +1759,6 @@
                 <span>Konfirmasi Pengembalian Fisik</span>
               </button>
             </form>
-          @endif
-        </div>
-
-        <!-- KOLOM KANAN: RIWAYAT PENGEMBALIAN TERAKHIR -->
-        <div class="card-panel">
-          <div class="panel-header-title">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
-            <span>Riwayat Pengembalian Fisik Selesai</span>
-          </div>
-
-          @if($riwayatSelesai->isEmpty())
-            <div style="text-align: center; padding: 30px 14px; color: #94A3B8; font-size: 11px;">
-              Belum ada riwayat pengembalian fisik yang disahkan selesai.
-            </div>
-          @else
-            <div style="overflow-x: auto;">
-              <table class="custom-table">
-                <thead>
-                  <tr>
-                    <th>No. Tiket</th>
-                    <th>Barang</th>
-                    <th>Tgl Kembali</th>
-                    <th style="text-align:center;">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @foreach($riwayatSelesai as $rw)
-                    <tr>
-                      <td class="trx-tag">{{ $rw->kode_peminjaman }}</td>
-                      <td>
-                        <strong>{{ $rw->sarpras->nama_sarpras ?? 'Sarpras' }}</strong>
-                        <div style="font-size: 11.5px; color: #64748B;">{{ $rw->sarpras->ruangan->nama_ruangan ?? '-' }}</div>
-                      </td>
-                      <td style="white-space: nowrap;">
-                        {{ $rw->tgl_kembali_aktual ? date('d M Y', strtotime($rw->tgl_kembali_aktual)) : date('d M Y', strtotime($rw->updated_at)) }}
-                      </td>
-                      <td style="text-align:center;">
-                        <span class="pill-green">Selesai</span>
-                      </td>
-                    </tr>
-                  @endforeach
-                </tbody>
-              </table>
-            </div>
           @endif
         </div>
 
