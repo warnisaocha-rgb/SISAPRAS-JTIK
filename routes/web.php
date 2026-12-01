@@ -14,7 +14,9 @@ Route::get('/animasi-pembukaan', function () {
 
 // Halaman Showcase Mockup Interaktif (untuk presentasi demo lokal)
 Route::get('/mockup', function () {
-    return view('mockup');
+    return view('mockup', [
+        'canSwitchRole' => app()->environment('local'),
+    ]);
 })->name('mockup');
 
 Route::post('/mockup/switch-role', function (\Illuminate\Http\Request $request) {
@@ -41,6 +43,7 @@ Route::post('/mockup/switch-role', function (\Illuminate\Http\Request $request) 
         '/admin/dashboard',
         '/admin/ruangan',
         '/admin/users',
+        '/admin/users?tab=riwayat',
     ];
 
     if (!in_array($target, $allowedTargets, true)) {

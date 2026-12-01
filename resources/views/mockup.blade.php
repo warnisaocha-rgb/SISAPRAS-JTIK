@@ -28,14 +28,14 @@
 
     /* BAR NAVIGASI MINIMALIS (SATU BARIS, BERSIH) */
     .top-bar {
-      height: 46px;
+      height: 48px;
       background: #FFFFFF;
       border-bottom: 1px solid #D8DEE6;
-      padding: 0 24px;
+      padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
       flex-shrink: 0;
     }
 
@@ -52,6 +52,7 @@
       align-items: center;
       height: 100%;
       gap: 4px;
+      overflow-x: auto;
     }
 
     .nav-btn {
@@ -86,6 +87,38 @@
       flex-shrink: 0;
     }
 
+    /* TOGGLE PERANGKAT (LAPTOP / HP) */
+    .device-switch {
+      display: inline-flex;
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .device-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: none;
+      background: transparent;
+      color: #64748B;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .device-btn.active {
+      background: #FFFFFF;
+      color: #08296E;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
     .page-select {
       font-family: inherit;
       font-size: 12px;
@@ -97,7 +130,7 @@
       padding: 5px 10px;
       outline: none;
       cursor: pointer;
-      min-width: 185px;
+      min-width: 195px;
     }
 
     .page-select:focus {
@@ -119,14 +152,28 @@
       background: #F1F5F9;
     }
 
-    /* AREA PRESENTASI LAPTOP */
+    .mode-note {
+      font-size: 11px;
+      color: #B45309;
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 5px;
+      padding: 3px 8px;
+      white-space: nowrap;
+    }
+
+    /* AREA PRESENTASI PERANGKAT */
     .stage {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 22px 28px 26px 28px;
+      padding: 20px 26px 24px 26px;
       overflow: hidden;
+    }
+
+    .device-hidden {
+      display: none !important;
     }
 
     /* PERANGKAT LAPTOP REALISTIS */
@@ -137,7 +184,6 @@
       user-select: none;
     }
 
-    /* TUTUP LAYAR / LID */
     .laptop-lid {
       background: #14161A;
       border-radius: 16px 16px 4px 4px;
@@ -149,7 +195,6 @@
       position: relative;
     }
 
-    /* KAMERA TIPIS DI TENGAH BEZEL ATAS */
     .laptop-camera {
       width: 5px;
       height: 5px;
@@ -162,7 +207,6 @@
       transform: translateX(-50%);
     }
 
-    /* LAYAR AKTIF (1280x800 SKALA OTOMATIS) */
     .laptop-screen {
       background: #FFFFFF;
       border-radius: 3px;
@@ -180,17 +224,68 @@
       background: #FFFFFF;
     }
 
+    /* PERANGKAT HP MOBILE REALISTIS (390x844) */
+    .phone-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+    }
+
+    .phone-shell {
+      background: #14161A;
+      border-radius: 34px;
+      padding: 12px;
+      border: 2px solid #2D3139;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 20px 44px -14px rgba(15, 23, 42, 0.42);
+      position: relative;
+    }
+
+    .phone-island {
+      width: 72px;
+      height: 14px;
+      border-radius: 999px;
+      background: #090B0E;
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .phone-screen {
+      background: #FFFFFF;
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid #0B0D10;
+    }
+
+    .phone-iframe {
+      width: 390px;
+      height: 844px;
+      border: none;
+      display: block;
+      transform-origin: top left;
+      background: #FFFFFF;
+    }
+
     /* LOADING HALUS */
     .screen-loader {
       position: absolute;
       inset: 0;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.90);
       display: none;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 10px;
       z-index: 5;
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 600;
       color: #475569;
     }
 
@@ -198,7 +293,20 @@
       display: flex;
     }
 
-    /* BODI BAWAH / BASE ALUMINIUM LAPTOP */
+    .loader-spinner {
+      width: 22px;
+      height: 22px;
+      border: 2.5px solid #CBD5E1;
+      border-top-color: #08296E;
+      border-radius: 50%;
+      animation: mockupSpin 0.65s linear infinite;
+    }
+
+    @keyframes mockupSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
     .laptop-base {
       height: 15px;
       background: linear-gradient(180deg, #D5DAE0 0%, #C3C9D1 55%, #A6AEB8 100%);
@@ -210,7 +318,6 @@
         0 3px 6px -2px rgba(15, 23, 42, 0.18);
     }
 
-    /* LEKUKAN BUKA LAYAR DI TENGAH BASE */
     .laptop-notch {
       width: 84px;
       height: 4px;
@@ -220,7 +327,6 @@
       box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.25);
     }
 
-    /* BAYANGAN MEJA REALISTIS */
     .desk-shadow {
       height: 10px;
       margin-top: -3px;
@@ -229,7 +335,7 @@
       pointer-events: none;
     }
 
-    @media (max-width: 820px) {
+    @media (max-width: 960px) {
       .top-bar {
         padding: 0 12px;
         gap: 8px;
@@ -239,6 +345,9 @@
       }
       .page-select {
         min-width: 140px;
+      }
+      .device-btn span {
+        display: none;
       }
     }
   </style>
@@ -257,18 +366,36 @@
     </nav>
 
     <div class="right-controls">
+      @if(!($canSwitchRole ?? app()->environment('local')))
+        <span class="mode-note" title="Auto-login peran mockup hanya aktif di lingkungan lokal">Mode Pratinjau Publik</span>
+      @endif
+
+      <div class="device-switch" role="group" aria-label="Pilih Ukuran Perangkat">
+        <button type="button" id="btnDeviceLaptop" class="device-btn active" onclick="setDeviceMode('laptop')" title="Tampilan Laptop (1280x800)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+          <span>Laptop</span>
+        </button>
+        <button type="button" id="btnDevicePhone" class="device-btn" onclick="setDeviceMode('phone')" title="Tampilan HP Mobile (390x844)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <span>HP Mobile</span>
+        </button>
+      </div>
+
       <select id="pageSelect" class="page-select" aria-label="Pilih Halaman" onchange="onSelectPage(this.value)"></select>
       <a id="openFullLink" href="{{ url('/') }}" target="_blank" class="link-plain">Tab Baru ↗</a>
     </div>
   </header>
 
-  <!-- MOCKUP LAPTOP WEB -->
+  <!-- MOCKUP PERANGKAT WEB (LAPTOP / HP) -->
   <main id="stage" class="stage">
-    <div class="laptop-unit">
+    <div id="laptopUnit" class="laptop-unit">
       <div class="laptop-lid">
         <div class="laptop-camera" aria-hidden="true"></div>
         <div id="laptopScreen" class="laptop-screen">
-          <div id="screenLoader" class="screen-loader">Memuat halaman...</div>
+          <div id="laptopLoader" class="screen-loader">
+            <span class="loader-spinner" aria-hidden="true"></span>
+            <span>Memuat halaman...</span>
+          </div>
           <iframe id="mockupFrame" class="laptop-iframe" src="{{ url('/') }}" title="SI-SAPRAS JTIK Web Preview"></iframe>
         </div>
       </div>
@@ -277,12 +404,25 @@
       </div>
       <div id="deskShadow" class="desk-shadow" aria-hidden="true"></div>
     </div>
+
+    <div id="phoneUnit" class="phone-unit device-hidden">
+      <div class="phone-shell">
+        <div class="phone-island" aria-hidden="true"></div>
+        <div id="phoneScreen" class="phone-screen">
+          <div id="phoneLoader" class="screen-loader">
+            <span class="loader-spinner" aria-hidden="true"></span>
+            <span>Memuat halaman...</span>
+          </div>
+          <iframe id="phoneFrame" class="phone-iframe" src="about:blank" title="SI-SAPRAS JTIK Mobile Preview"></iframe>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script>
     const SCREENS = {
       guest: [
-        { title: 'Animasi Pembukaan (Mahasiswa)', path: '/' },
+        { title: 'Portal Pembukaan & Mahasiswa', path: '/' },
         { title: 'Login Mahasiswa', path: '/login' },
         { title: 'Login Pengelola & Admin', path: '/petugas/login' },
         { title: 'Daftar Pengelola Baru', path: '/petugas/register' }
@@ -291,57 +431,105 @@
         { title: 'Dashboard Mahasiswa', path: '/mahasiswa/dashboard' },
         { title: 'Katalog Alat & Bahan', path: '/mahasiswa/peminjaman/alat' },
         { title: 'Pengembalian Fisik', path: '/mahasiswa/pengembalian' },
-        { title: 'Status & Riwayat', path: '/mahasiswa/status-pinjam' },
+        { title: 'Status & Riwayat Pinjam', path: '/mahasiswa/status-pinjam' },
         { title: 'Bebas Sarpras', path: '/mahasiswa/bebas-sarpras' }
       ],
       pengelola: [
-        { title: 'Dashboard Pengajuan', path: '/pengelola/dashboard' },
+        { title: 'Persetujuan Peminjaman', path: '/pengelola/dashboard' },
         { title: 'Verifikasi Pengembalian', path: '/pengelola/pengembalian' },
         { title: 'Riwayat Keputusan', path: '/pengelola/riwayat' },
-        { title: 'Bebas Pinjam', path: '/pengelola/bebas-pinjam' }
+        { title: 'Verifikasi Bebas Pinjam', path: '/pengelola/bebas-pinjam' }
       ],
       admin: [
-        { title: 'Master Sarpras', path: '/admin/dashboard' },
-        { title: 'Data Ruangan', path: '/admin/ruangan' },
-        { title: 'Akun & Monitoring', path: '/admin/users' }
+        { title: 'Kelola Master Sarpras', path: '/admin/dashboard' },
+        { title: 'Data Ruang & Lokasi', path: '/admin/ruangan' },
+        { title: 'Akun & Antrean Pengelola', path: '/admin/users' },
+        { title: 'Monitoring Riwayat Login', path: '/admin/users?tab=riwayat' }
       ]
     };
 
+    const CAN_SWITCH_ROLE = @json((bool) ($canSwitchRole ?? app()->environment('local')));
     const NATIVE_W = 1280;
     const NATIVE_H = 800;
+    const PHONE_W = 390;
+    const PHONE_H = 844;
 
     let currentRole = 'guest';
     let currentPath = '/';
+    let deviceMode = 'laptop';
     let csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
     const stage = document.getElementById('stage');
+    const laptopUnit = document.getElementById('laptopUnit');
     const laptopScreen = document.getElementById('laptopScreen');
     const laptopBase = document.getElementById('laptopBase');
     const deskShadow = document.getElementById('deskShadow');
     const frame = document.getElementById('mockupFrame');
-    const loader = document.getElementById('screenLoader');
+    const laptopLoader = document.getElementById('laptopLoader');
+
+    const phoneUnit = document.getElementById('phoneUnit');
+    const phoneScreen = document.getElementById('phoneScreen');
+    const phoneFrame = document.getElementById('phoneFrame');
+    const phoneLoader = document.getElementById('phoneLoader');
+
     const pageSelect = document.getElementById('pageSelect');
     const openFullLink = document.getElementById('openFullLink');
 
     frame.addEventListener('load', () => {
-      loader.classList.remove('show');
+      laptopLoader.classList.remove('show');
     });
 
-    function fitLaptop() {
-      const availW = stage.clientWidth - 90;
-      const availH = stage.clientHeight - 66;
-      const scale = Math.max(0.35, Math.min(availW / NATIVE_W, availH / NATIVE_H, 0.96));
+    phoneFrame.addEventListener('load', () => {
+      phoneLoader.classList.remove('show');
+    });
 
-      const screenW = Math.round(NATIVE_W * scale);
-      const screenH = Math.round(NATIVE_H * scale);
+    function getActiveLoader() {
+      return deviceMode === 'phone' ? phoneLoader : laptopLoader;
+    }
 
-      laptopScreen.style.width = screenW + 'px';
-      laptopScreen.style.height = screenH + 'px';
-      frame.style.transform = 'scale(' + scale + ')';
+    function fitDevices() {
+      const availW = Math.max(240, stage.clientWidth - 64);
+      const availH = Math.max(240, stage.clientHeight - 52);
 
-      const lidOuterW = screenW + 29;
-      laptopBase.style.width = Math.round(lidOuterW * 1.13) + 'px';
-      deskShadow.style.width = Math.round(lidOuterW * 1.18) + 'px';
+      if (deviceMode === 'laptop') {
+        const scale = Math.max(0.35, Math.min((availW - 28) / NATIVE_W, (availH - 24) / NATIVE_H, 0.96));
+        const screenW = Math.round(NATIVE_W * scale);
+        const screenH = Math.round(NATIVE_H * scale);
+
+        laptopScreen.style.width = screenW + 'px';
+        laptopScreen.style.height = screenH + 'px';
+        frame.style.transform = 'scale(' + scale + ')';
+
+        const lidOuterW = screenW + 29;
+        laptopBase.style.width = Math.round(lidOuterW * 1.13) + 'px';
+        deskShadow.style.width = Math.round(lidOuterW * 1.18) + 'px';
+      } else {
+        const scale = Math.max(0.45, Math.min((availW - 24) / PHONE_W, (availH - 24) / PHONE_H, 0.96));
+        const screenW = Math.round(PHONE_W * scale);
+        const screenH = Math.round(PHONE_H * scale);
+
+        phoneScreen.style.width = screenW + 'px';
+        phoneScreen.style.height = screenH + 'px';
+        phoneFrame.style.transform = 'scale(' + scale + ')';
+      }
+    }
+
+    function setDeviceMode(mode) {
+      if (mode === deviceMode) return;
+      deviceMode = mode;
+
+      document.getElementById('btnDeviceLaptop').classList.toggle('active', mode === 'laptop');
+      document.getElementById('btnDevicePhone').classList.toggle('active', mode === 'phone');
+
+      laptopUnit.classList.toggle('device-hidden', mode !== 'laptop');
+      phoneUnit.classList.toggle('device-hidden', mode !== 'phone');
+
+      const targetUrl = "{{ url('') }}" + currentPath;
+      const targetFrame = mode === 'phone' ? phoneFrame : frame;
+      getActiveLoader().classList.add('show');
+      targetFrame.src = targetUrl;
+
+      fitDevices();
     }
 
     function populateSelect(role, activePath) {
@@ -368,13 +556,13 @@
     }
 
     async function navigateTo(role, path) {
-      const needSwitchRole = (role !== currentRole) || (role === 'guest' && path === '/login');
+      const needSwitchRole = CAN_SWITCH_ROLE && ((role !== currentRole) || role === 'guest');
       currentRole = role;
       currentPath = path;
 
       populateSelect(role, path);
       openFullLink.href = "{{ url('') }}" + path;
-      loader.classList.add('show');
+      getActiveLoader().classList.add('show');
 
       if (needSwitchRole) {
         try {
@@ -398,12 +586,13 @@
         }
       }
 
-      frame.src = "{{ url('') }}" + path;
+      const targetFrame = deviceMode === 'phone' ? phoneFrame : frame;
+      targetFrame.src = "{{ url('') }}" + path;
     }
 
-    window.addEventListener('resize', fitLaptop);
+    window.addEventListener('resize', fitDevices);
     populateSelect('guest', '/');
-    fitLaptop();
+    fitDevices();
   </script>
 </body>
 </html>
