@@ -1966,8 +1966,8 @@
                         +{{ $itemCount - 1 }} barang lainnya ({{ $itemCount }} barang)
                       </small>
                     @else
-                      <small style="color:#64748B;">
-                        {{ $item->sarpras->kode_sarpras ?? 'Inventaris Jurusan' }}
+                      <small style="color:#64748B; font-weight:600;">
+                        1 jenis barang
                       </small>
                     @endif
                   </td>
@@ -1994,11 +1994,6 @@
                       <span class="pill-status pill-red">Ditolak</span>
                     @else
                       <span class="pill-status pill-yellow">{{ ucwords(str_replace('_', ' ', $item->status)) }}</span>
-                    @endif
-                    @if(!empty($item->status_breakdown))
-                      <div class="status-breakdown-note">
-                        {{ $item->status_breakdown }}
-                      </div>
                     @endif
                   </td>
                   <td style="text-align:center;">
