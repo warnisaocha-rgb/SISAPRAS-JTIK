@@ -142,7 +142,7 @@
             left: 0;
             width: 70%;
             height: 100%;
-            background-image: url('{{ asset("images/bg-ruang-kelas.png") }}');
+            background-image: url('{{ asset("images/bg-ruang-kelas.webp") }}');
             background-size: cover;
             background-position: center left;
             opacity: 0.18;
@@ -748,8 +748,8 @@
 
     <header class="top-navbar">
         <a href="{{ route('staff.login') }}" class="nav-brand">
-            <img src="{{ asset('images/logo-unm-resmi-siakad.png') }}" alt="Logo UNM Resmi" class="nav-logo-unm">
-            <img src="{{ asset('images/logo-blu-speed.png') }}" alt="Logo BLU Speed" class="nav-logo-blu">
+            <img src="{{ asset('images/logo-unm-resmi-siakad.webp') }}" alt="Logo UNM Resmi" class="nav-logo-unm">
+            <img src="{{ asset('images/logo-blu-speed.webp') }}" alt="Logo BLU Speed" class="nav-logo-blu">
             <div class="brand-text-col">
                 <div class="brand-title-row">
                     <span class="brand-main-navy">SI-SAPRAS</span>

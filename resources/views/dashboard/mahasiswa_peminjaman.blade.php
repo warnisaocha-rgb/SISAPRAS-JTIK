@@ -1193,7 +1193,7 @@
     <!-- SIDEBAR MAHASISWA (KONSISTEN 220PX) -->
     <aside class="sidebar">
       <div class="sidebar-brand">
-        <img src="{{ asset('images/logo-unm-white.png') }}" alt="UNM SI-SAPRAS JTIK" class="brand-logo-img">
+        <img src="{{ asset('images/logo-unm-white.webp') }}" alt="UNM SI-SAPRAS JTIK" class="brand-logo-img">
       </div>
 
       <!-- MENU NAVIGASI MAHASISWA -->

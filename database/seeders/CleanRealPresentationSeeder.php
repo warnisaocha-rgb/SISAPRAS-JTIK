@@ -232,7 +232,7 @@ class CleanRealPresentationSeeder extends Seeder
                 'kondisi' => 'baik',
                 'spesifikasi' => 'Resistor Metal Film Assorted Kit 1/4W (10Ω - 1MΩ, Toleransi 1%)',
                 'maks_pinjam' => 5,
-                'foto' => 'sarpras/resistor.jpg',
+                'foto' => 'sarpras/resistor.webp',
             ],
             [
                 'kode_sarpras' => 'SNS-LDR-01',
@@ -243,7 +243,7 @@ class CleanRealPresentationSeeder extends Seeder
                 'kondisi' => 'baik',
                 'spesifikasi' => 'Modul Sensor Cahaya Light Dependent Resistor 5mm Photoresistor',
                 'maks_pinjam' => 5,
-                'foto' => 'sarpras/sensor-ldr.jpg',
+                'foto' => 'sarpras/sensor-ldr.webp',
             ],
             [
                 'kode_sarpras' => 'ARD-UNO-01',
@@ -254,7 +254,7 @@ class CleanRealPresentationSeeder extends Seeder
                 'kondisi' => 'baik',
                 'spesifikasi' => 'Microcontroller Board ATmega328P R3 DIP dengan Kabel USB Type-A/B',
                 'maks_pinjam' => 2,
-                'foto' => 'sarpras/arduino-uno.jpg',
+                'foto' => 'sarpras/arduino-uno.webp',
             ],
             [
                 'kode_sarpras' => 'SLD-ADJ-01',
@@ -265,7 +265,7 @@ class CleanRealPresentationSeeder extends Seeder
                 'kondisi' => 'baik',
                 'spesifikasi' => 'Solder Listrik Adjustable Temperature 60W dengan Stand & Spons Pembersih',
                 'maks_pinjam' => 2,
-                'foto' => 'sarpras/solder.jpg',
+                'foto' => 'sarpras/solder.webp',
             ],
             [
                 'kode_sarpras' => 'MLT-DGT-01',
@@ -276,7 +276,7 @@ class CleanRealPresentationSeeder extends Seeder
                 'kondisi' => 'baik',
                 'spesifikasi' => 'Digital Multimeter Digital Auto-Ranging AC/DC Tester Probe & Buzzer',
                 'maks_pinjam' => 2,
-                'foto' => 'sarpras/multimeter.jpg',
+                'foto' => 'sarpras/multimeter.webp',
             ],
             [
                 'kode_sarpras' => 'TRN-KIT-01',
@@ -287,7 +287,7 @@ class CleanRealPresentationSeeder extends Seeder
                 'kondisi' => 'baik',
                 'spesifikasi' => 'Transistor Bipolar NPN/PNP Assorted Pack (BC547, 2N2222, TIP31C)',
                 'maks_pinjam' => 5,
-                'foto' => 'sarpras/transistor.jpg',
+                'foto' => 'sarpras/transistor.webp',
             ],
 
             // LABORATORIUM
@@ -300,7 +300,7 @@ class CleanRealPresentationSeeder extends Seeder
                 'kondisi' => 'baik',
                 'spesifikasi' => 'RouterBOARD MikroTik RB750r2 (hEX lite) 5-Port Fast Ethernet RouterOS L4',
                 'maks_pinjam' => 2,
-                'foto' => 'sarpras/mikrotik.jpg',
+                'foto' => 'sarpras/mikrotik.webp',
             ],
             [
                 'kode_sarpras' => 'NET-AP-01',
@@ -311,7 +311,7 @@ class CleanRealPresentationSeeder extends Seeder
                 'kondisi' => 'baik',
                 'spesifikasi' => 'Access Point Wireless Dual-Band Gigabit PoE 802.11ac 1200Mbps',
                 'maks_pinjam' => 2,
-                'foto' => 'sarpras/access-point.jpg',
+                'foto' => 'sarpras/access-point.webp',
             ],
             [
                 'kode_sarpras' => 'KBL-JMP-01',
@@ -322,7 +322,7 @@ class CleanRealPresentationSeeder extends Seeder
                 'kondisi' => 'baik',
                 'spesifikasi' => 'Kabel Jumper Breadboard Male-to-Male / Male-to-Female 40-Pin 20cm',
                 'maks_pinjam' => 4,
-                'foto' => 'sarpras/kabel-jumper.jpg',
+                'foto' => 'sarpras/kabel-jumper.webp',
             ],
             [
                 'kode_sarpras' => 'TL-CRM-01',
@@ -333,7 +333,7 @@ class CleanRealPresentationSeeder extends Seeder
                 'kondisi' => 'baik',
                 'spesifikasi' => 'Tang Crimping Modular RJ45 Cat5/Cat6 & RJ11 Heavy Duty dengan Pemotong',
                 'maks_pinjam' => 2,
-                'foto' => 'sarpras/tang-crimping.jpg',
+                'foto' => 'sarpras/tang-crimping.webp',
             ],
             [
                 'kode_sarpras' => 'TL-CUT-01',
@@ -344,7 +344,7 @@ class CleanRealPresentationSeeder extends Seeder
                 'kondisi' => 'baik',
                 'spesifikasi' => 'Mini Wire Stripper & Cable Cutter Portable untuk Kabel UTP/STP/Coaxial',
                 'maks_pinjam' => 2,
-                'foto' => 'sarpras/pemotong-kabel.jpg',
+                'foto' => 'sarpras/pemotong-kabel.webp',
             ],
 
             // ADMINISTRASI
@@ -357,7 +357,7 @@ class CleanRealPresentationSeeder extends Seeder
                 'kondisi' => 'baik',
                 'spesifikasi' => 'Proyektor LCD Multimedia 3600 Lumens HDMI/VGA Port Presentasi Jurusan',
                 'maks_pinjam' => 1,
-                'foto' => 'sarpras/proyektor.jpg',
+                'foto' => 'sarpras/proyektor.webp',
             ],
             [
                 'kode_sarpras' => 'ADM-HDMI-01',
@@ -368,7 +368,7 @@ class CleanRealPresentationSeeder extends Seeder
                 'kondisi' => 'baik',
                 'spesifikasi' => 'Kabel HDMI High Speed 4K Gold-Plated Braided Panjang 10 Meter',
                 'maks_pinjam' => 2,
-                'foto' => 'sarpras/kabel-hdmi.jpg',
+                'foto' => 'sarpras/kabel-hdmi.webp',
             ],
             [
                 'kode_sarpras' => 'ADM-EXT-01',
@@ -379,7 +379,7 @@ class CleanRealPresentationSeeder extends Seeder
                 'kondisi' => 'baik',
                 'spesifikasi' => 'Kabel Roll / Sambungan Stop Kontak 4 Lubang Panjang 10 Meter dengan Saklar',
                 'maks_pinjam' => 2,
-                'foto' => 'sarpras/sambungan-kabel.jpg',
+                'foto' => 'sarpras/sambungan-kabel.webp',
             ],
             [
                 'kode_sarpras' => 'ADM-CNV-01',
@@ -390,7 +390,7 @@ class CleanRealPresentationSeeder extends Seeder
                 'kondisi' => 'baik',
                 'spesifikasi' => 'Konverter Adapter Multiport Type-C to HDMI, VGA, & USB 3.0',
                 'maks_pinjam' => 2,
-                'foto' => 'sarpras/konverter.jpg',
+                'foto' => 'sarpras/konverter.webp',
             ],
             [
                 'kode_sarpras' => 'ADM-INK-01',
@@ -401,7 +401,7 @@ class CleanRealPresentationSeeder extends Seeder
                 'kondisi' => 'baik',
                 'spesifikasi' => 'Tinta Isi Ulang Spidol Whiteboard Refill Ink Hitam & Biru 20ml',
                 'maks_pinjam' => 3,
-                'foto' => 'sarpras/tinta-spidol.jpg',
+                'foto' => 'sarpras/tinta-spidol.webp',
             ],
         ];
 

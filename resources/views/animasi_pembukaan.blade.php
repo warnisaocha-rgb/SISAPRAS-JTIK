@@ -571,7 +571,7 @@
             left: 0;
             width: 70%;
             height: 100%;
-            background-image: url('{{ asset("images/bg-ruang-kelas.png") }}');
+            background-image: url('{{ asset("images/bg-ruang-kelas.webp") }}');
             background-size: cover;
             background-position: center left;
             opacity: 0.18;
@@ -1330,7 +1330,7 @@
                     <img src="{{ asset('images/Logo Resmi UNM.png') }}"
                          alt="Logo Universitas Negeri Makassar"
                          class="intro-emblem-img"
-                         onerror="this.src='{{ asset('images/logo-unm-white.png') }}'">
+                         onerror="this.src='{{ asset('images/logo-unm-white.webp') }}'">
                 </div>
 
                 <div class="intro-divider-wrap" aria-hidden="true">
@@ -1367,8 +1367,8 @@
         <!-- TOP NAVBAR -->
         <header class="top-navbar">
             <a href="{{ url('/') }}" class="nav-brand" onclick="replayIntroFromLogo(event)" title="Klik untuk memutar ulang animasi pembukaan">
-                <img src="{{ asset('images/logo-unm-resmi-siakad.png') }}" alt="Logo UNM Resmi" class="nav-logo-unm">
-                <img src="{{ asset('images/logo-blu-speed.png') }}" alt="Logo BLU Speed" class="nav-logo-blu">
+                <img src="{{ asset('images/logo-unm-resmi-siakad.webp') }}" alt="Logo UNM Resmi" class="nav-logo-unm">
+                <img src="{{ asset('images/logo-blu-speed.webp') }}" alt="Logo BLU Speed" class="nav-logo-blu">
                 <div class="brand-text-col">
                     <div class="brand-title-row">
                         <span class="brand-main-navy">SI-SAPRAS</span>

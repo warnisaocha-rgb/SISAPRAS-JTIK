@@ -464,12 +464,12 @@ class DashboardController extends Controller
 
         $fotoSebelumPath = null;
         if ($request->hasFile('foto_sebelum')) {
-            $fotoSebelumPath = $request->file('foto_sebelum')->store('pengembalian', 'public');
+            $fotoSebelumPath = $this->storeCompressedWebp($request->file('foto_sebelum'), 'pengembalian');
         }
 
         $fotoPath = null;
         if ($request->hasFile('foto_sesudah')) {
-            $fotoPath = $request->file('foto_sesudah')->store('pengembalian', 'public');
+            $fotoPath = $this->storeCompressedWebp($request->file('foto_sesudah'), 'pengembalian');
         }
 
         $ticketItems = Peminjaman::where('user_id', Auth::id())
@@ -514,6 +514,59 @@ class DashboardController extends Controller
 
         return redirect()->route('mahasiswa.status-pinjam')
             ->with('success', "Permohonan peminjaman tiket {$kode} berhasil dibatalkan.");
+    }
+
+    /**
+     * Simpan file gambar yang diunggah dalam format .webp terkompresi agar ukuran ringkas.
+     */
+    private function storeCompressedWebp(\Illuminate\Http\UploadedFile $file, string $folder, int $quality = 82, int $maxDim = 1400): string
+    {
+        if (function_exists('imagewebp') && function_exists('imagecreatefromstring')) {
+            $raw = @file_get_contents($file->getRealPath());
+            $img = $raw !== false ? @imagecreatefromstring($raw) : false;
+
+            if ($img !== false) {
+                if (function_exists('imagepalettetotruecolor')) {
+                    @imagepalettetotruecolor($img);
+                }
+                imagealphablending($img, false);
+                imagesavealpha($img, true);
+
+                $w = imagesx($img);
+                $h = imagesy($img);
+                if ($w > $maxDim || $h > $maxDim) {
+                    if ($w >= $h) {
+                        $newW = $maxDim;
+                        $newH = (int) round($h * ($maxDim / $w));
+                    } else {
+                        $newH = $maxDim;
+                        $newW = (int) round($w * ($maxDim / $h));
+                    }
+                    $scaled = imagescale($img, $newW, $newH, IMG_BICUBIC);
+                    if ($scaled !== false) {
+                        imagedestroy($img);
+                        $img = $scaled;
+                        imagealphablending($img, false);
+                        imagesavealpha($img, true);
+                    }
+                }
+
+                $filename = \Illuminate\Support\Str::random(32) . '.webp';
+                $relativePath = trim($folder, '/') . '/' . $filename;
+                $fullDir = storage_path('app/public/' . trim($folder, '/'));
+                if (!is_dir($fullDir)) {
+                    @mkdir($fullDir, 0755, true);
+                }
+                $saved = @imagewebp($img, $fullDir . '/' . $filename, $quality);
+                imagedestroy($img);
+
+                if ($saved) {
+                    return $relativePath;
+                }
+            }
+        }
+
+        return $file->store($folder, 'public');
     }
 
     /**
@@ -1733,7 +1786,7 @@ class DashboardController extends Controller
             ], $messages);
 
             if ($request->hasFile('foto')) {
-                $path = $request->file('foto')->store('sarpras', 'public');
+                $path = $this->storeCompressedWebp($request->file('foto'), 'sarpras');
                 $validated['foto'] = $path;
             }
 
@@ -1794,7 +1847,7 @@ class DashboardController extends Controller
             ], $messages);
 
             if ($request->hasFile('foto')) {
-                $path = $request->file('foto')->store('sarpras', 'public');
+                $path = $this->storeCompressedWebp($request->file('foto'), 'sarpras');
                 $validated['foto'] = $path;
             }
 

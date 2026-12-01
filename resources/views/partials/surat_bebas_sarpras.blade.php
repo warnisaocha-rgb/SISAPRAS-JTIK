@@ -271,7 +271,7 @@
 
 <div class="official-letter">
   <div class="official-letterhead">
-    <img src="{{ asset('images/logo-unm-black.png') }}" onerror="this.src='{{ asset('images/logo-unm-white.png') }}'" alt="Logo UNM" class="official-letterhead-logo">
+    <img src="{{ asset('images/logo-unm-black.png') }}" onerror="this.src='{{ asset('images/logo-unm-white.webp') }}'" alt="Logo UNM" class="official-letterhead-logo">
     <div class="official-letterhead-text">
       <div class="kop-ministry">KEMENTERIAN PENDIDIKAN TINGGI, SAINS, DAN TEKNOLOGI</div>
       <div class="kop-univ">UNIVERSITAS NEGERI MAKASSAR</div>

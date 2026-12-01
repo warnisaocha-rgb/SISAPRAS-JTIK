@@ -1410,7 +1410,7 @@
     <!-- SIDEBAR (PERSISTEN & KONSISTEN) -->
     <aside class="sidebar">
       <div class="sidebar-brand">
-        <img src="{{ asset('images/logo-unm-white.png') }}" alt="UNM SI-SAPRAS JTIK" class="brand-logo-img">
+        <img src="{{ asset('images/logo-unm-white.webp') }}" alt="UNM SI-SAPRAS JTIK" class="brand-logo-img">
       </div>
 
       <!-- MENU NAVIGASI -->
@@ -1990,7 +1990,7 @@
           
           <!-- KOP SURAT RESMI JTIK -->
           <div style="display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #0F172A; padding-bottom: 10px; margin-bottom: 14px;">
-            <img src="{{ asset('images/logo-unm-white.png') }}" alt="Logo UNM" style="height: 44px; width: auto; filter: invert(1) brightness(0.2);">
+            <img src="{{ asset('images/logo-unm-white.webp') }}" alt="Logo UNM" style="height: 44px; width: auto; filter: invert(1) brightness(0.2);">
             <div>
               <div style="font-size: 12px; font-weight: 800; color: #08296E; letter-spacing: 0.3px;">KEMENTERIAN PENDIDIKAN TINGGI, SAINS, DAN TEKNOLOGI</div>
               <div style="font-size: 11.5px; font-weight: 800; color: #0F172A;">UNIVERSITAS NEGERI MAKASSAR — FAKULTAS TEKNIK</div>

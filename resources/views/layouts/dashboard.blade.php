@@ -53,7 +53,7 @@
       <div>
         <!-- BRANDING LOGO UNM SI-SAPRAS JTIK -->
         <div class="p-5 border-b border-white/10 flex flex-col items-start gap-2">
-          <img src="{{ asset('images/logo-unm-white.png') }}" alt="Logo UNM" class="h-8 w-auto object-contain">
+          <img src="{{ asset('images/logo-unm-white.webp') }}" alt="Logo UNM" class="h-8 w-auto object-contain">
           <div class="leading-tight">
             <div class="text-sm font-extrabold text-white tracking-tight">SI-SAPRAS JTIK</div>
             <div class="text-[9px] text-slate-400 font-medium">Fakultas Teknik</div>

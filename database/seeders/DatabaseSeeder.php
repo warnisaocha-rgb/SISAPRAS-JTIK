@@ -217,7 +217,7 @@ class DatabaseSeeder extends Seeder
                 'kondisi' => 'baik',
                 'status' => 'tersedia',
                 'spesifikasi' => 'Lampu: Normal, Port: HDMI & VGA, Resolusi XGA',
-                'foto' => 'sarpras/proyektor.jpg',
+                'foto' => 'sarpras/proyektor.webp',
             ]
         );
 
@@ -271,7 +271,7 @@ class DatabaseSeeder extends Seeder
                 'kondisi' => 'baik',
                 'status' => 'tersedia',
                 'spesifikasi' => 'ATmega328P DIP, Paket Sensor Lengkap, Jumper & Breadboard',
-                'foto' => 'sarpras/arduino-uno.jpg',
+                'foto' => 'sarpras/arduino-uno.webp',
             ]
         );
 
