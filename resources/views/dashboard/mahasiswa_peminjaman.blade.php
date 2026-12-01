@@ -2521,5 +2521,6 @@
     });
   </script>
 
+  @include('partials.ui_feedback')
 </body>
 </html>

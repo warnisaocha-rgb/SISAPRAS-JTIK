@@ -211,6 +211,13 @@
       }
     }
 
+    @media (max-width: 768px) {
+      .form-row,
+      .modal-body > div[style*="grid-template-columns"] {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
     .page-subtitle {
       font-size: 11px;
       color: var(--text-muted);

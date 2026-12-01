@@ -1946,21 +1946,6 @@
       document.getElementById('modalChangePassword').classList.remove('active');
     }
 
-    function applyAccountFilters() {
-      const role = document.getElementById('filterRole').value;
-      const status = document.getElementById('filterStatus').value;
-      const unit = document.getElementById('filterUnit').value;
-      const searchEl = document.getElementById('searchAccountInput');
-      const search = searchEl ? searchEl.value : '';
-      const params = new URLSearchParams({
-        role: role,
-        status: status,
-        unit: unit,
-        search: search
-      });
-      window.location.href = "{{ route('admin.users') }}?" + params.toString();
-    }
-
     function applyLogFilters() {
       const logRole = document.getElementById('filterLogRole').value;
       const logStatus = document.getElementById('filterLogStatus').value;

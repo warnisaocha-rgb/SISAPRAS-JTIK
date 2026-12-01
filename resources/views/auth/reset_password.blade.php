@@ -280,7 +280,7 @@
                     </div>
                 @endif
 
-                <form action="{{ route('password.update') }}" method="POST">
+                <form action="{{ route('password.update') }}" method="POST" onsubmit="const b=this.querySelector('button[type=submit]'); if(b){b.disabled=true; b.textContent='Menyimpan...';}">
                     @csrf
                     <input type="hidden" name="token" value="{{ $token }}">
                     <input type="hidden" name="email" value="{{ $email }}">
@@ -288,16 +288,16 @@
                     <div class="form-group">
                         <label class="form-label" for="password">
                             <span>Kata Sandi Baru</span>
-                            <span style="color:#94a3b8; font-weight:500;">6–32 karakter</span>
+                            <span style="color:#94a3b8; font-weight:500;">8–32 karakter</span>
                         </label>
-                        <input type="password" id="password" name="password" class="form-input" minlength="6" maxlength="32" placeholder="Masukkan kata sandi baru..." required autofocus>
+                        <input type="password" id="password" name="password" class="form-input" minlength="8" maxlength="32" placeholder="Masukkan kata sandi baru..." required autofocus>
                     </div>
 
                     <div class="form-group">
                         <label class="form-label" for="password_confirmation">
                             <span>Konfirmasi Kata Sandi Baru</span>
                         </label>
-                        <input type="password" id="password_confirmation" name="password_confirmation" class="form-input" minlength="6" maxlength="32" placeholder="Ulangi kata sandi baru..." required>
+                        <input type="password" id="password_confirmation" name="password_confirmation" class="form-input" minlength="8" maxlength="32" placeholder="Ulangi kata sandi baru..." required>
                     </div>
 
                     <button type="submit" class="btn-submit">Simpan Kata Sandi Baru</button>

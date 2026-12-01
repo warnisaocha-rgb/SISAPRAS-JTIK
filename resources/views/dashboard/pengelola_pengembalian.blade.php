@@ -1703,7 +1703,7 @@
                   <span>Cek Fisik &amp; Bukti</span>
                 </button>
               @else
-                <button type="button" class="btn-verify-action" onclick='openReturnModal({!! htmlspecialchars(json_encode($item), ENT_QUOTES, "UTF-8") !!})' title="Periksa kondisi fisik barang &amp; sahkan serah terima">
+                <button type="button" class="btn-verify-action" data-peminjaman-id="{{ $item->id }}" onclick='openReturnModal({!! htmlspecialchars(json_encode($item), ENT_QUOTES, "UTF-8") !!})' title="Periksa kondisi fisik barang &amp; sahkan serah terima">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
                   <span>Verifikasi</span>
                 </button>
@@ -1766,7 +1766,7 @@
           <div class="comparison-card">
             <div class="card-col-title">1. Sebelum Dipakai</div>
             <div class="comparison-img-box">
-              <img id="mImgBefore" src="{{ asset('images/sarpras/hdmi_bundle.svg') }}" alt="Foto Sebelum Dipakai">
+              <img id="mImgBefore" src="{{ asset('images/sarpras/hdmi_bundle.svg') }}" onerror="this.onerror=null;this.src='{{ asset('images/sarpras/hdmi_bundle.svg') }}'" alt="Foto Sebelum Dipakai">
             </div>
             <div class="meta-line">
               <strong>Waktu Ambil :</strong> <span id="mWaktuAmbil">20/06/2026 (10:15 WITA)</span>
@@ -1785,7 +1785,7 @@
           <div class="comparison-card">
             <div class="card-col-title">2. Bukti Setelah Dikembalikan</div>
             <div class="comparison-img-box">
-              <img id="mImgAfter" src="{{ asset('images/sarpras/hdmi_bundle.svg') }}" alt="Foto Setelah Dikembalikan">
+              <img id="mImgAfter" src="{{ asset('images/sarpras/hdmi_bundle.svg') }}" onerror="this.onerror=null;this.src='{{ asset('images/sarpras/hdmi_bundle.svg') }}'" alt="Foto Setelah Dikembalikan">
             </div>
             <div class="meta-line">
               <strong>Berkas:</strong> <span id="mBerkas" style="color:var(--accent-blue); font-weight:600;">bukti_kabel_hdmi.jpg</span>
@@ -2295,6 +2295,16 @@
       const btn = document.getElementById('pengelolaBtn');
       if (dropdown && btn && !btn.contains(event.target) && !dropdown.contains(event.target)) {
         dropdown.style.display = 'none';
+      }
+    });
+    // Auto-buka item berikutnya pada tiket yang sama jika masih ada barang yang belum diverifikasi
+    document.addEventListener('DOMContentLoaded', function() {
+      const nextId = new URLSearchParams(window.location.search).get('next_id');
+      if (nextId) {
+        const nextBtn = document.querySelector('button.btn-verify-action[data-peminjaman-id="' + nextId + '"]');
+        if (nextBtn) {
+          nextBtn.click();
+        }
       }
     });
   </script>

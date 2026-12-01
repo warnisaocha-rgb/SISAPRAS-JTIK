@@ -589,16 +589,15 @@ class AuthController extends Controller
 
     private function securityCacheKeys(string $portal, string $ident, ?string $ip, ?User $user = null): array
     {
-        $ipPart = $ip ?? '0.0.0.0';
-        $keys = ["login_sec:{$portal}:" . sha1(Str::lower($ident) . '|' . $ipPart)];
+        $keys = ["login_sec:{$portal}:ident:" . sha1(Str::lower(trim($ident)))];
 
         if ($user) {
-            $keys[] = "login_sec:{$portal}:uid:" . sha1($user->id . '|' . $ipPart);
+            $keys[] = "login_sec:{$portal}:uid:" . sha1((string) $user->id);
             if (!empty($user->email)) {
-                $keys[] = "login_sec:{$portal}:" . sha1(Str::lower($user->email) . '|' . $ipPart);
+                $keys[] = "login_sec:{$portal}:ident:" . sha1(Str::lower(trim($user->email)));
             }
             if (!empty($user->nomor_induk)) {
-                $keys[] = "login_sec:{$portal}:" . sha1(Str::lower((string) $user->nomor_induk) . '|' . $ipPart);
+                $keys[] = "login_sec:{$portal}:ident:" . sha1(Str::lower(trim((string) $user->nomor_induk)));
             }
         }
 

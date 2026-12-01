@@ -2712,6 +2712,13 @@
       }
     });
 
+    function closeModalOnOverlay(event, modalId) {
+      if (event && event.target && event.target.id === modalId) {
+        const modalEl = document.getElementById(modalId);
+        if (modalEl) modalEl.classList.remove('active');
+      }
+    }
+
     document.querySelectorAll('.modal-overlay').forEach(function(overlay) {
       overlay.addEventListener('click', function(e) {
         if (e.target === this) {

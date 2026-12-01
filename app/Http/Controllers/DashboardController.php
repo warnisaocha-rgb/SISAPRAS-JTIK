@@ -186,20 +186,6 @@ class DashboardController extends Controller
             ->latest()
             ->get();
 
-        // Fallback untuk akun baru agar tabel tetap menampilkan contoh aktivitas
-        if ($rawPeminjamans->isEmpty()) {
-            $rawPeminjamans = Peminjaman::with(['sarpras.ruangan'])
-                ->whereHas('sarpras', function ($sq) {
-                    $sq->where('jenis_sarpras', 'alat_bahan')->orWhereNull('jenis_sarpras');
-                })
-                ->where(function ($q) {
-                    $q->whereNull('keperluan')->orWhere('keperluan', 'not like', '%[Relokasi:%');
-                })
-                ->latest()
-                ->take(5)
-                ->get();
-        }
-
         $peminjamans = $this->groupMahasiswaTickets($rawPeminjamans);
 
         // Sarpras untuk formulir peminjaman alat & bahan (stok tersedia > 0)
@@ -296,6 +282,14 @@ class DashboardController extends Controller
 
         $sarpras = Sarpras::findOrFail($request->sarpras_id);
 
+        if ($sarpras->jenis_sarpras && $sarpras->jenis_sarpras !== 'alat_bahan') {
+            return redirect()->back()->with('error', "Sarpras {$sarpras->nama_sarpras} tidak tersedia untuk peminjaman alat & bahan.");
+        }
+
+        if ($sarpras->kondisi === 'rusak') {
+            return redirect()->back()->with('error', "Sarpras {$sarpras->nama_sarpras} sedang dalam kondisi rusak sehingga tidak dapat dipinjam.");
+        }
+
         if ($request->jumlah > $sarpras->jumlah_tersedia) {
             return redirect()->back()->with('error', "Stok sarpras {$sarpras->nama_sarpras} tidak mencukupi (Sisa tersedia: {$sarpras->jumlah_tersedia} Unit).");
         }
@@ -337,6 +331,7 @@ class DashboardController extends Controller
             'keperluan' => $request->keperluan,
             'dosen_penanggung_jawab' => trim($request->dosen_penanggung_jawab),
             'status' => 'menunggu_verifikasi',
+            'status_pengembalian' => 'belum_kembali',
         ]);
 
         return redirect()->route('mahasiswa.status-pinjam')
@@ -406,14 +401,38 @@ class DashboardController extends Controller
 
         DB::beginTransaction();
         try {
-            // Simpan seluruh item alat & bahan praktikum dengan tiket tunggal
+            // Validasi & simpan seluruh item alat & bahan praktikum dengan tiket tunggal
             foreach ($items as $item) {
                 $sarprasId = $item['id'] ?? $item['sarpras_id'] ?? null;
                 $qty = (int) ($item['jumlah'] ?? 1);
-                if (!$sarprasId || $qty < 1) continue;
+                if (!$sarprasId || $qty < 1) {
+                    continue;
+                }
 
-                $sarpras = Sarpras::find($sarprasId);
-                if (!$sarpras) continue;
+                $sarpras = Sarpras::lockForUpdate()->find($sarprasId);
+                if (!$sarpras) {
+                    continue;
+                }
+
+                if ($sarpras->jenis_sarpras && $sarpras->jenis_sarpras !== 'alat_bahan') {
+                    DB::rollBack();
+                    return redirect()->back()->with('error', "Sarpras {$sarpras->nama_sarpras} bukan termasuk alat & bahan yang dapat dipinjam.");
+                }
+
+                if ($sarpras->kondisi === 'rusak') {
+                    DB::rollBack();
+                    return redirect()->back()->with('error', "Sarpras {$sarpras->nama_sarpras} sedang rusak sehingga tidak dapat diajukan.");
+                }
+
+                if ($qty > $sarpras->jumlah_tersedia) {
+                    DB::rollBack();
+                    return redirect()->back()->with('error', "Stok {$sarpras->nama_sarpras} tidak mencukupi (tersedia: {$sarpras->jumlah_tersedia} Unit).");
+                }
+
+                if ($sarpras->maks_pinjam && $qty > $sarpras->maks_pinjam) {
+                    DB::rollBack();
+                    return redirect()->back()->with('error', "Jumlah {$sarpras->nama_sarpras} melebihi batas maksimal ({$sarpras->maks_pinjam} Unit per mahasiswa).");
+                }
 
                 Peminjaman::create([
                     'kode_peminjaman' => $kodeTiket,
@@ -430,6 +449,11 @@ class DashboardController extends Controller
                 ]);
 
                 $itemNames[] = $sarpras->nama_sarpras;
+            }
+
+            if (empty($itemNames)) {
+                DB::rollBack();
+                return redirect()->back()->with('error', 'Tidak ada item barang yang valid pada keranjang peminjaman.');
             }
 
             DB::commit();
@@ -746,6 +770,10 @@ class DashboardController extends Controller
             return redirect()->route('mahasiswa.bebas-sarpras')
                 ->with('success', "Anda sudah memiliki Surat Bebas Sarpras resmi yang disahkan.");
         }
+        if ($existing && $existing->status_final === 'tertahan') {
+            return redirect()->route('mahasiswa.bebas-sarpras')
+                ->with('error', "Pengajuan Bebas Sarpras Anda berstatus tertahan. Selesaikan tanggungan pada unit terkait terlebih dahulu.");
+        }
 
         $latestId = BebasPinjam::max('id') + 1;
         $kode = 'BP-' . date('Y') . '-' . str_pad($latestId, 4, '0', STR_PAD_LEFT);
@@ -806,9 +834,11 @@ class DashboardController extends Controller
     public function batalMahasiswaBebasPinjam()
     {
         $bebasPinjam = BebasPinjam::where('user_id', Auth::id())->latest()->firstOrFail();
-        if ($bebasPinjam->status_final === 'bebas') {
+        if (in_array($bebasPinjam->status_final, ['bebas', 'tertahan'], true)) {
             return redirect()->route('mahasiswa.bebas-sarpras')
-                ->with('error', 'Surat bebas sarpras yang sudah disahkan resmi tidak dapat dibatalkan.');
+                ->with('error', $bebasPinjam->status_final === 'bebas'
+                    ? 'Surat bebas sarpras yang sudah disahkan resmi tidak dapat dibatalkan.'
+                    : 'Pengajuan yang berstatus tertahan tidak dapat dibatalkan sebelum tanggungan diselesaikan.');
         }
 
         $kode = $bebasPinjam->kode_pengajuan;
@@ -1431,50 +1461,104 @@ class DashboardController extends Controller
         ));
     }
 
-    // Setujui Pengembalian & Tutup Tiket
+    // Setujui Pengembalian & Tutup Tiket (tetap lanjut ke item berikutnya pada tiket yang sama jika masih ada)
     public function verifikasiPengembalian(Request $request, $id)
     {
         $peminjaman = Peminjaman::with('sarpras.ruangan')->findOrFail($id);
+        $user = Auth::user();
+        [$ruangan, $badgeRuangan, $namaRuangan, $isAdminJTIK] = $this->resolvePengelolaRuangan($user);
+
+        if (!$this->isPengelolaAuthorizedForItem($peminjaman, $ruangan, $isAdminJTIK)) {
+            $ownerRoom = $this->getItemResponsibleRoomName($peminjaman);
+            return redirect()->route('pengelola.pengembalian')
+                ->with('error', "Akses Ditolak: Anda tidak memiliki wewenang untuk memverifikasi barang dari {$ownerRoom}.");
+        }
+
+        if ($peminjaman->status === 'selesai' || $peminjaman->status_pengembalian === 'selesai_diterima') {
+            return redirect()->route('pengelola.pengembalian')
+                ->with('info', "Pengembalian {$peminjaman->sarpras?->nama_sarpras} ({$peminjaman->kode_peminjaman}) sudah pernah disahkan sebelumnya.");
+        }
 
         $catatanLaboran = $request->input('catatan_laboran', 'Pengecekan fisik selesai, barang diuji normal dan siap dipinjamkan kembali.');
         $lokasiSimpan = $request->input('lokasi_simpan', $peminjaman->sarpras?->ruangan?->nama_ruangan ?? 'Ruang Inventaris');
-        $namaLaboran = Auth::user()->name ?? 'Laboran';
+        $namaLaboran = $user->name ?? 'Laboran';
 
         $fullNote = $catatanLaboran . " Lokasi Simpan: {$lokasiSimpan} | Laboran: {$namaLaboran} (" . now()->translatedFormat('d M Y, H:i') . " WITA)";
 
-        $peminjaman->update([
-            'status' => 'selesai',
-            'status_pengembalian' => 'selesai_diterima',
-            'tgl_kembali_aktual' => now(),
-            'catatan_pengelola' => $fullNote,
-        ]);
-
-        // Kembalikan ketersediaan stok fisik sarpras
-        if ($peminjaman->sarpras) {
-            $peminjaman->sarpras->increment('jumlah_tersedia', $peminjaman->jumlah);
-            if ($peminjaman->sarpras->jumlah_tersedia > $peminjaman->sarpras->jumlah_total) {
-                $peminjaman->sarpras->update(['jumlah_tersedia' => $peminjaman->sarpras->jumlah_total]);
+        DB::transaction(function () use ($peminjaman, $fullNote) {
+            $lockedPeminjaman = Peminjaman::lockForUpdate()->findOrFail($peminjaman->id);
+            if ($lockedPeminjaman->status === 'selesai' || $lockedPeminjaman->status_pengembalian === 'selesai_diterima') {
+                return;
             }
+
+            $lockedPeminjaman->update([
+                'status' => 'selesai',
+                'status_pengembalian' => 'selesai_diterima',
+                'tgl_kembali_aktual' => now(),
+                'catatan_pengelola' => $fullNote,
+            ]);
+
+            if ($lockedPeminjaman->sarpras_id) {
+                $sarpras = Sarpras::lockForUpdate()->find($lockedPeminjaman->sarpras_id);
+                if ($sarpras) {
+                    $newReady = min($sarpras->jumlah_total, $sarpras->jumlah_tersedia + $lockedPeminjaman->jumlah);
+                    $sarpras->update(['jumlah_tersedia' => $newReady]);
+                }
+            }
+        });
+
+        $nextSiblingQuery = Peminjaman::with(['user', 'sarpras.ruangan'])
+            ->where('kode_peminjaman', $peminjaman->kode_peminjaman)
+            ->where('id', '!=', $peminjaman->id)
+            ->where('status_pengembalian', 'menunggu_cek_fisik')
+            ->where('status', '!=', 'selesai');
+        $this->applyPengelolaRuanganScope($nextSiblingQuery, $ruangan, $isAdminJTIK);
+        $nextSibling = $nextSiblingQuery->first();
+
+        $msg = "Pengembalian sarpras {$peminjaman->sarpras?->nama_sarpras} (Tiket: {$peminjaman->kode_peminjaman}) berhasil disahkan & stok telah dikembalikan ke rak.";
+        if ($nextSibling) {
+            return redirect()->route('pengelola.pengembalian', ['status' => 'menunggu_cek_fisik', 'next_id' => $nextSibling->id])
+                ->with('success', $msg . ' Lanjutkan verifikasi barang berikutnya pada tiket yang sama.');
         }
 
-        return redirect()->route('pengelola.pengembalian')
-            ->with('success', "Pengembalian sarpras {$peminjaman->sarpras->nama_sarpras} (Tiket: {$peminjaman->kode_peminjaman}) berhasil disahkan & stok telah dikembalikan ke rak.");
+        return redirect()->route('pengelola.pengembalian')->with('success', $msg);
     }
 
     // Tolak / Laporkan Kerusakan Pengembalian
     public function tolakPengembalian(Request $request, $id)
     {
-        $peminjaman = Peminjaman::with('sarpras')->findOrFail($id);
+        $peminjaman = Peminjaman::with('sarpras.ruangan')->findOrFail($id);
+        $user = Auth::user();
+        [$ruangan, $badgeRuangan, $namaRuangan, $isAdminJTIK] = $this->resolvePengelolaRuangan($user);
+
+        if (!$this->isPengelolaAuthorizedForItem($peminjaman, $ruangan, $isAdminJTIK)) {
+            $ownerRoom = $this->getItemResponsibleRoomName($peminjaman);
+            return redirect()->route('pengelola.pengembalian')
+                ->with('error', "Akses Ditolak: Anda tidak memiliki wewenang untuk melaporkan kendala barang dari {$ownerRoom}.");
+        }
 
         $alasan = $request->input('alasan_kendala', 'Terdapat kerusakan fisik atau kekurangan kelengkapan saat pengembalian barang.');
 
         $peminjaman->update([
             'status_pengembalian' => 'kendala_kerusakan',
-            'catatan_pengelola' => "KENDALA/KERUSAKAN: " . $alasan . " (Pemeriksa: " . (Auth::user()->name ?? 'Laboran') . " - " . now()->translatedFormat('d M Y, H:i') . " WITA)",
+            'catatan_pengelola' => "KENDALA/KERUSAKAN: " . $alasan . " (Pemeriksa: " . ($user->name ?? 'Laboran') . " - " . now()->translatedFormat('d M Y, H:i') . " WITA)",
         ]);
 
-        return redirect()->route('pengelola.pengembalian')
-            ->with('error', "Peringatan: Pengembalian tiket {$peminjaman->kode_peminjaman} ditandai memiliki kendala/kerusakan.");
+        $nextSiblingQuery = Peminjaman::with(['user', 'sarpras.ruangan'])
+            ->where('kode_peminjaman', $peminjaman->kode_peminjaman)
+            ->where('id', '!=', $peminjaman->id)
+            ->where('status_pengembalian', 'menunggu_cek_fisik')
+            ->where('status', '!=', 'selesai');
+        $this->applyPengelolaRuanganScope($nextSiblingQuery, $ruangan, $isAdminJTIK);
+        $nextSibling = $nextSiblingQuery->first();
+
+        $msg = "Peringatan: Pengembalian {$peminjaman->sarpras?->nama_sarpras} (Tiket: {$peminjaman->kode_peminjaman}) ditandai memiliki kendala/kerusakan.";
+        if ($nextSibling) {
+            return redirect()->route('pengelola.pengembalian', ['status' => 'menunggu_cek_fisik', 'next_id' => $nextSibling->id])
+                ->with('error', $msg . ' Lanjutkan pemeriksaan barang berikutnya pada tiket yang sama.');
+        }
+
+        return redirect()->route('pengelola.pengembalian')->with('error', $msg);
     }
 
     private function resolveBebasUnitColumn(?string $namaRuangan): string
@@ -1635,15 +1719,15 @@ class DashboardController extends Controller
         $namaPetugas = $user->name ?? 'Sukirman, S.T.';
         $alasan = $request->input('alasan_penahanan', 'Terdapat tanggungan fisik alat laboratorium yang belum dikembalikan atau diselesaikan.');
 
-        $unitTarget = $request->input('unit');
-        if (!$unitTarget) {
-            if ($namaRuangan === 'Bengkel IT') {
-                $unitTarget = 'bengkel';
-            } elseif ($namaRuangan === 'Administrasi' || $namaRuangan === 'Admin JTIK') {
-                $unitTarget = 'admin';
-            } else {
-                $unitTarget = 'lab';
-            }
+        $unitTarget = null;
+        if ($isAdminJTIK && in_array($request->input('unit'), ['bengkel', 'admin', 'lab'], true)) {
+            $unitTarget = $request->input('unit');
+        } elseif ($namaRuangan === 'Bengkel IT') {
+            $unitTarget = 'bengkel';
+        } elseif ($namaRuangan === 'Administrasi' || $namaRuangan === 'Admin JTIK') {
+            $unitTarget = 'admin';
+        } else {
+            $unitTarget = 'lab';
         }
 
         if ($unitTarget === 'bengkel') {
@@ -2313,15 +2397,34 @@ class DashboardController extends Controller
         if ($jaminan !== '') $fullCatatan[] = "Jaminan: {$jaminan}";
         if ($catatan !== '') $fullCatatan[] = "Catatan: {$catatan}";
 
-        $peminjaman->status = 'disetujui';
-        if (!empty($fullCatatan)) {
-            $peminjaman->catatan_pengelola = implode(" | ", $fullCatatan);
-        }
-        $peminjaman->save();
+        $resultError = null;
+        DB::transaction(function () use ($peminjaman, $fullCatatan, &$resultError) {
+            $locked = Peminjaman::lockForUpdate()->findOrFail($peminjaman->id);
+            if ($locked->status !== 'menunggu_verifikasi') {
+                $resultError = "Permohonan #{$locked->kode_peminjaman} sudah diproses sebelumnya.";
+                return;
+            }
 
-        // Kurangi jumlah tersedia pada unit sarpras jika mencukupi
-        if ($peminjaman->sarpras && $peminjaman->sarpras->jumlah_tersedia >= $peminjaman->jumlah) {
-            $peminjaman->sarpras->decrement('jumlah_tersedia', $peminjaman->jumlah);
+            if ($locked->sarpras_id) {
+                $sarpras = Sarpras::lockForUpdate()->find($locked->sarpras_id);
+                if ($sarpras && $sarpras->jumlah_tersedia < $locked->jumlah) {
+                    $resultError = "Stok {$sarpras->nama_sarpras} tidak mencukupi (tersedia: {$sarpras->jumlah_tersedia} Unit, diminta: {$locked->jumlah} Unit).";
+                    return;
+                }
+                if ($sarpras) {
+                    $sarpras->decrement('jumlah_tersedia', $locked->jumlah);
+                }
+            }
+
+            $locked->status = 'disetujui';
+            if (!empty($fullCatatan)) {
+                $locked->catatan_pengelola = implode(" | ", $fullCatatan);
+            }
+            $locked->save();
+        });
+
+        if ($resultError) {
+            return redirect()->back()->with('error', $resultError);
         }
 
         return redirect()->back()->with('success', "Permohonan pinjaman #{$peminjaman->kode_peminjaman} ({$peminjaman->sarpras->nama_sarpras}) berhasil disetujui.");
@@ -2381,20 +2484,37 @@ class DashboardController extends Controller
         $catatanStr = !empty($fullCatatan) ? implode(" | ", $fullCatatan) : null;
 
         $approvedCount = 0;
-        foreach ($items as $item) {
-            if ($this->isPengelolaAuthorizedForItem($item, $ruangan, $isAdminJTIK)) {
-                $item->status = 'disetujui';
+        $skippedStock = [];
+        DB::transaction(function () use ($items, $ruangan, $isAdminJTIK, $catatanStr, &$approvedCount, &$skippedStock) {
+            foreach ($items as $item) {
+                if (!$this->isPengelolaAuthorizedForItem($item, $ruangan, $isAdminJTIK)) {
+                    continue;
+                }
+                $locked = Peminjaman::lockForUpdate()->find($item->id);
+                if (!$locked || $locked->status !== 'menunggu_verifikasi') {
+                    continue;
+                }
+                if ($locked->sarpras_id) {
+                    $sarpras = Sarpras::lockForUpdate()->find($locked->sarpras_id);
+                    if ($sarpras && $sarpras->jumlah_tersedia < $locked->jumlah) {
+                        $skippedStock[] = "{$sarpras->nama_sarpras} (sisa {$sarpras->jumlah_tersedia})";
+                        continue;
+                    }
+                    if ($sarpras) {
+                        $sarpras->decrement('jumlah_tersedia', $locked->jumlah);
+                    }
+                }
+                $locked->status = 'disetujui';
                 if ($catatanStr) {
-                    $item->catatan_pengelola = $catatanStr;
+                    $locked->catatan_pengelola = $catatanStr;
                 }
-                $item->save();
-
-                if ($item->sarpras && $item->sarpras->jumlah_tersedia >= $item->jumlah) {
-                    $item->sarpras->decrement('jumlah_tersedia', $item->jumlah);
-                }
-
+                $locked->save();
                 $approvedCount++;
             }
+        });
+
+        if ($approvedCount === 0 && !empty($skippedStock)) {
+            return redirect()->back()->with('error', "Gagal menyetujui tiket #{$kode}: stok tidak mencukupi untuk " . implode(', ', $skippedStock) . '.');
         }
 
         if ($approvedCount === 0) {
