@@ -1585,52 +1585,9 @@
         </div>
       @endif
 
-      @if(isset($pinjamanMenungguCekFisik) && $pinjamanMenungguCekFisik->isNotEmpty())
-        <div class="card-panel" style="margin-bottom: 18px;">
-          <div class="panel-header-title">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            <span>Pengembalian Menunggu Pemeriksaan Fisik Laboran ({{ $pinjamanMenungguCekFisik->count() }})</span>
-          </div>
-          <div style="overflow-x: auto;">
-            <table class="custom-table">
-              <thead>
-                <tr>
-                  <th>No. Tiket</th>
-                  <th>Barang &amp; Ruangan</th>
-                  <th>Jumlah</th>
-                  <th>Catatan Kondisi</th>
-                  <th>Tgl Kembali</th>
-                  <th style="text-align:center;">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                @foreach($pinjamanMenungguCekFisik as $pf)
-                  <tr>
-                    <td class="trx-tag">{{ $pf->kode_peminjaman }}</td>
-                    <td>
-                      <strong>{{ $pf->sarpras->nama_sarpras ?? 'Sarpras' }}</strong>
-                      <div style="font-size: 11.5px; color: #64748B;">{{ $pf->sarpras->ruangan->nama_ruangan ?? '-' }}</div>
-                    </td>
-                    <td style="white-space: nowrap;">{{ $pf->jumlah }} Unit</td>
-                    <td style="color: #475569; max-width: 280px;">{{ Str::limit($pf->catatan_kondisi_kembali, 65) }}</td>
-                    <td style="white-space: nowrap;">
-                      {{ $pf->tgl_kembali_aktual ? date('d M Y', strtotime($pf->tgl_kembali_aktual)) : date('d M Y', strtotime($pf->updated_at)) }}
-                    </td>
-                    <td style="text-align:center;">
-                      <span class="pill-green" style="background:#EFF6FF; color:#1D4ED8; border-color:#BFDBFE;">Menunggu Cek Fisik</span>
-                    </td>
-                  </tr>
-                @endforeach
-              </tbody>
-            </table>
-          </div>
-        </div>
-      @endif
-
-      <!-- MAIN RETURN GRID (FORMULIR KIRI + RIWAYAT KANAN) -->
-      <div class="return-grid-layout">
+      <!-- FORMULIR KONFIRMASI PENGEMBALIAN (DI ATAS) -->
+      <div class="return-grid-layout" style="margin-bottom: 18px;">
         
-        <!-- KOLOM KIRI: FORMULIR KONFIRMASI PENGEMBALIAN -->
         <div class="card-panel">
           <div class="panel-header-title">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>
@@ -1649,7 +1606,7 @@
                 </p>
                 <div style="margin-top: 14px; font-size: 12px; color: #15803D; font-weight: 700; background: #DCFCE7; padding: 6px 14px; border-radius: 7px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #BBF7D0;">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span>{{ $pinjamanMenungguCekFisik->count() }} Barang Dalam Antrean Cek Fisik</span>
+                  <span>{{ $pinjamanMenungguCekFisik->count() }} Tiket Dalam Antrean Cek Fisik</span>
                 </div>
               @else
                 <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#86EFAC" stroke-width="1.8" style="margin-bottom: 10px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
@@ -1672,13 +1629,13 @@
                   @foreach($pinjamanAktif as $p)
                     <option value="{{ $p->id }}" 
                       data-kode="{{ $p->kode_peminjaman }}"
-                      data-barang="{{ $p->sarpras->nama_sarpras ?? 'Sarpras' }}"
-                      data-jumlah="{{ $p->jumlah }}"
-                      data-ruangan="{{ $p->sarpras->ruangan->nama_ruangan ?? 'Lab JTIK' }}"
+                      data-barang="{{ $p->items_summary ?? ($p->sarpras->nama_sarpras ?? 'Sarpras') }}"
+                      data-jumlah="{{ $p->total_units_sum ?? $p->jumlah }}"
+                      data-ruangan="{{ $p->rooms_summary ?? ($p->sarpras->ruangan->nama_ruangan ?? 'Lab JTIK') }}"
                       data-tgl="{{ date('d M Y H:i', strtotime($p->tgl_pinjam)) }} WITA"
                       data-kembali="{{ date('d M Y H:i', strtotime($p->tgl_kembali_rencana)) }} WITA"
                       data-foto="{{ $p->foto_sebelum ? (str_starts_with($p->foto_sebelum, 'http') ? $p->foto_sebelum : asset('storage/' . $p->foto_sebelum)) : ($p->sarpras && $p->sarpras->foto ? (str_starts_with($p->sarpras->foto, 'http') ? $p->sarpras->foto : asset('storage/' . $p->sarpras->foto)) : '') }}">
-                      {{ $p->kode_peminjaman }} — {{ $p->sarpras->nama_sarpras ?? 'Sarpras' }} ({{ $p->jumlah }} Unit)
+                      {{ $p->kode_peminjaman }} — {{ $p->items_summary ?? (($p->sarpras->nama_sarpras ?? 'Sarpras') . ' (' . $p->jumlah . ' Unit)') }}
                     </option>
                   @endforeach
                 </select>
@@ -1763,6 +1720,51 @@
         </div>
 
       </div>
+
+      @if(isset($pinjamanMenungguCekFisik) && $pinjamanMenungguCekFisik->isNotEmpty())
+        <div class="card-panel">
+          <div class="panel-header-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span>Pengembalian Menunggu Pemeriksaan Fisik Laboran ({{ $pinjamanMenungguCekFisik->count() }})</span>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>No. Tiket</th>
+                  <th>Barang &amp; Ruangan</th>
+                  <th>Jumlah</th>
+                  <th>Catatan Kondisi</th>
+                  <th>Tgl Kembali</th>
+                  <th style="text-align:center;">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                @foreach($pinjamanMenungguCekFisik as $pf)
+                  <tr>
+                    <td class="trx-tag">{{ $pf->kode_peminjaman }}</td>
+                    <td>
+                      <strong>{{ $pf->sarpras->nama_sarpras ?? 'Sarpras' }}</strong>
+                      @if(($pf->total_items_count ?? 1) > 1)
+                        <div style="font-size: 11.5px; color: #08296E; font-weight: 600;">+{{ ($pf->total_items_count ?? 1) - 1 }} barang lainnya ({{ $pf->total_items_count }} barang)</div>
+                      @endif
+                      <div style="font-size: 11.5px; color: #64748B;">{{ $pf->rooms_summary ?? ($pf->sarpras->ruangan->nama_ruangan ?? '-') }}</div>
+                    </td>
+                    <td style="white-space: nowrap;">{{ $pf->total_units_sum ?? $pf->jumlah }} Unit</td>
+                    <td style="color: #475569; max-width: 280px;">{{ Str::limit($pf->catatan_kondisi_kembali, 65) }}</td>
+                    <td style="white-space: nowrap;">
+                      {{ $pf->tgl_kembali_aktual ? date('d M Y', strtotime($pf->tgl_kembali_aktual)) : date('d M Y', strtotime($pf->updated_at)) }}
+                    </td>
+                    <td style="text-align:center;">
+                      <span class="pill-green" style="background:#EFF6FF; color:#1D4ED8; border-color:#BFDBFE;">Menunggu Cek Fisik</span>
+                    </td>
+                  </tr>
+                @endforeach
+              </tbody>
+            </table>
+          </div>
+        </div>
+      @endif
 
     </main>
   </div>

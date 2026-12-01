@@ -472,16 +472,26 @@ class DashboardController extends Controller
             $fotoPath = $request->file('foto_sesudah')->store('pengembalian', 'public');
         }
 
-        $updateData = [
-            'status_pengembalian' => 'menunggu_cek_fisik',
-            'catatan_kondisi_kembali' => $request->catatan_kondisi_kembali,
-            'foto_sesudah' => $fotoPath ?? $peminjaman->foto_sesudah,
-        ];
-        if ($fotoSebelumPath) {
-            $updateData['foto_sebelum'] = $fotoSebelumPath;
-        }
+        $ticketItems = Peminjaman::where('user_id', Auth::id())
+            ->where('kode_peminjaman', $peminjaman->kode_peminjaman)
+            ->whereIn('status', ['sedang_dipinjam', 'disetujui'])
+            ->where(function ($q) {
+                $q->whereNull('status_pengembalian')
+                  ->orWhereNotIn('status_pengembalian', ['menunggu_cek_fisik', 'selesai_diterima']);
+            })
+            ->get();
 
-        $peminjaman->update($updateData);
+        foreach ($ticketItems as $item) {
+            $updateData = [
+                'status_pengembalian' => 'menunggu_cek_fisik',
+                'catatan_kondisi_kembali' => $request->catatan_kondisi_kembali,
+                'foto_sesudah' => $fotoPath ?? $item->foto_sesudah,
+            ];
+            if ($fotoSebelumPath) {
+                $updateData['foto_sebelum'] = $fotoSebelumPath;
+            }
+            $item->update($updateData);
+        }
 
         return redirect()->route('mahasiswa.pengembalian')
             ->with('success', "Konfirmasi pengembalian tiket {$peminjaman->kode_peminjaman} berhasil dikirim! Silakan bawa barang fisik ke Laboran/Pengelola untuk pemeriksaan akhir.");
@@ -840,8 +850,8 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
-        // 1. Pinjaman aktif yang siap dikembalikan (belum pernah mengajukan pengembalian, khusus alat & bahan)
-        $pinjamanAktif = Peminjaman::with(['sarpras.ruangan'])
+        // 1. Pinjaman aktif yang siap dikembalikan (dikelompokkan per 1 tiket kode_peminjaman)
+        $rawPinjamanAktif = Peminjaman::with(['sarpras.ruangan'])
             ->where('user_id', $user->id)
             ->whereHas('sarpras', function ($sq) {
                 $sq->where('jenis_sarpras', 'alat_bahan')->orWhereNull('jenis_sarpras');
@@ -857,8 +867,21 @@ class DashboardController extends Controller
             ->latest()
             ->get();
 
-        // 2. Pinjaman yang telah diajukan pengembaliannya dan sedang menunggu verifikasi fisik oleh Laboran/Pengelola
-        $pinjamanMenungguCekFisik = Peminjaman::with(['sarpras.ruangan'])
+        $pinjamanAktif = $rawPinjamanAktif->groupBy('kode_peminjaman')->map(function ($items) {
+            $first = $items->first();
+            $first->total_items_count = $items->count();
+            $first->total_units_sum = (int) $items->sum('jumlah');
+            $first->items_summary = $items->map(function ($it) {
+                return ($it->sarpras->nama_sarpras ?? 'Sarpras') . ' (' . $it->jumlah . ' Unit)';
+            })->implode(', ');
+            $first->rooms_summary = $items->map(function ($it) {
+                return optional(optional($it->sarpras)->ruangan)->nama_ruangan;
+            })->filter()->unique()->implode(', ') ?: 'Lab JTIK';
+            return $first;
+        })->values();
+
+        // 2. Pinjaman yang telah diajukan pengembaliannya (dikelompokkan per 1 tiket kode_peminjaman)
+        $rawMenungguCekFisik = Peminjaman::with(['sarpras.ruangan'])
             ->where('user_id', $user->id)
             ->whereHas('sarpras', function ($sq) {
                 $sq->where('jenis_sarpras', 'alat_bahan')->orWhereNull('jenis_sarpras');
@@ -867,6 +890,19 @@ class DashboardController extends Controller
             ->where('status', '!=', 'selesai')
             ->latest()
             ->get();
+
+        $pinjamanMenungguCekFisik = $rawMenungguCekFisik->groupBy('kode_peminjaman')->map(function ($items) {
+            $first = $items->first();
+            $first->total_items_count = $items->count();
+            $first->total_units_sum = (int) $items->sum('jumlah');
+            $first->items_summary = $items->map(function ($it) {
+                return ($it->sarpras->nama_sarpras ?? 'Sarpras') . ' (' . $it->jumlah . ' Unit)';
+            })->implode(', ');
+            $first->rooms_summary = $items->map(function ($it) {
+                return optional(optional($it->sarpras)->ruangan)->nama_ruangan;
+            })->filter()->unique()->implode(', ') ?: '-';
+            return $first;
+        })->values();
 
         $riwayatSelesai = Peminjaman::with(['sarpras.ruangan'])
             ->where('user_id', $user->id)
