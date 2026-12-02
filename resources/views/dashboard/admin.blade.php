@@ -1873,12 +1873,12 @@
           <div class="form-row-2col">
             <div class="form-group-sm">
               <label class="form-label-sm">Jumlah Total Unit Fisik: <span class="req">*</span></label>
-              <input type="number" name="jumlah_total" id="addJumlahTotal" value="{{ old('jumlah_total', 1) }}" class="form-input-sm" placeholder="Jumlah Total: 50" min="1" required oninput="document.getElementById('addJumlahTersedia').value = this.value">
+              <input type="number" name="jumlah_total" id="addJumlahTotal" value="{{ old('jumlah_total', 1) }}" class="form-input-sm" placeholder="Jumlah Total: 50" min="1" required oninput="const t=parseInt(this.value,10)||1; const r=document.getElementById('addJumlahTersedia'); const m=document.getElementById('addMaksPinjam'); if(r){r.max=t; r.value=t;} if(m){m.max=t; if((parseInt(m.value,10)||1)>t) m.value=t;}">
             </div>
 
             <div class="form-group-sm">
               <label class="form-label-sm">Jumlah Siap Dipinjam (Ready): <span class="req">*</span></label>
-              <input type="number" name="jumlah_tersedia" id="addJumlahTersedia" value="{{ old('jumlah_tersedia', 1) }}" class="form-input-sm" placeholder="Jumlah Siap Pinjam: 50" min="0" required>
+              <input type="number" name="jumlah_tersedia" id="addJumlahTersedia" value="{{ old('jumlah_tersedia', 1) }}" class="form-input-sm" placeholder="Jumlah Siap Pinjam: 50" min="0" required oninput="const t=parseInt(document.getElementById('addJumlahTotal').value,10)||0; if((parseInt(this.value,10)||0)>t) this.value=t;">
             </div>
           </div>
 
@@ -1894,7 +1894,7 @@
 
             <div class="form-group-sm">
               <label class="form-label-sm">Batas Maksimal Kuota Pinjam: <span class="req">*</span></label>
-              <input type="number" name="maks_pinjam" value="{{ old('maks_pinjam', 2) }}" class="form-input-sm" min="1" placeholder="Maksimal 2 Unit / Mahasiswa" required>
+              <input type="number" name="maks_pinjam" id="addMaksPinjam" value="{{ old('maks_pinjam', 2) }}" class="form-input-sm" min="1" placeholder="Maksimal 2 Unit / Mahasiswa" required oninput="const t=parseInt(document.getElementById('addJumlahTotal').value,10)||1; if((parseInt(this.value,10)||1)>t) this.value=t;">
             </div>
           </div>
 
@@ -1975,12 +1975,12 @@
           <div class="form-row-2col">
             <div class="form-group-sm">
               <label class="form-label-sm">Jumlah Total Unit Fisik: <span class="req">*</span></label>
-              <input type="number" name="jumlah_total" id="editJumlahTotal" class="form-input-sm" min="1" required>
+              <input type="number" name="jumlah_total" id="editJumlahTotal" class="form-input-sm" min="1" required oninput="const t=parseInt(this.value,10)||1; const r=document.getElementById('editJumlahTersedia'); const m=document.getElementById('editMaksPinjam'); if(r){r.max=t; if((parseInt(r.value,10)||0)>t) r.value=t;} if(m){m.max=t; if((parseInt(m.value,10)||1)>t) m.value=t;}">
             </div>
 
             <div class="form-group-sm">
               <label class="form-label-sm">Jumlah Siap Dipinjam (Ready): <span class="req">*</span></label>
-              <input type="number" name="jumlah_tersedia" id="editJumlahTersedia" class="form-input-sm" min="0" required>
+              <input type="number" name="jumlah_tersedia" id="editJumlahTersedia" class="form-input-sm" min="0" required oninput="const t=parseInt(document.getElementById('editJumlahTotal').value,10)||0; if((parseInt(this.value,10)||0)>t) this.value=t;">
             </div>
           </div>
 
@@ -1996,7 +1996,7 @@
 
             <div class="form-group-sm">
               <label class="form-label-sm">Batas Maksimal Kuota Pinjam: <span class="req">*</span></label>
-              <input type="number" name="maks_pinjam" id="editMaksPinjam" class="form-input-sm" min="1" required>
+              <input type="number" name="maks_pinjam" id="editMaksPinjam" class="form-input-sm" min="1" required oninput="const t=parseInt(document.getElementById('editJumlahTotal').value,10)||1; if((parseInt(this.value,10)||1)>t) this.value=t;">
             </div>
           </div>
 

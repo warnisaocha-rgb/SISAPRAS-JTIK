@@ -2356,17 +2356,24 @@
         if (metaFields) metaFields.style.display = 'grid';
         let html = '';
         cart.forEach((item, index) => {
+          const maxCap = (item.tersedia !== undefined && item.maks !== undefined)
+            ? Math.max(1, Math.min(parseInt(item.tersedia, 10) || 1, parseInt(item.maks, 10) || 2))
+            : (item.tersedia !== undefined ? Math.max(1, parseInt(item.tersedia, 10) || 1) : null);
+          if (maxCap !== null && (parseInt(item.jumlah, 10) || 1) > maxCap) {
+            item.jumlah = maxCap;
+          }
+          const atMax = maxCap !== null && (parseInt(item.jumlah, 10) || 1) >= maxCap;
           html += `
             <div class="cart-figma-item">
               <div>
                 <div class="cart-figma-item-name">${item.nama}</div>
-                <div class="cart-figma-item-room">${item.ruangan || 'Laboratorium'}</div>
+                <div class="cart-figma-item-room">${item.ruangan || 'Laboratorium'}${maxCap !== null ? ' • Maks. ' + maxCap + ' unit' : ''}</div>
               </div>
               <div style="display: flex; align-items: center;">
                 <div class="cart-figma-stepper">
                   <button type="button" class="btn-stepper" onclick="updateCartItemQty(${index}, -1)">-</button>
                   <span class="stepper-val">${item.jumlah}</span>
-                  <button type="button" class="btn-stepper" onclick="updateCartItemQty(${index}, 1)">+</button>
+                  <button type="button" class="btn-stepper" onclick="updateCartItemQty(${index}, 1)" ${atMax ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : ''}>+</button>
                 </div>
                 <button type="button" class="btn-del-item" onclick="removeFromCart(${index})" title="Hapus dari keranjang">×</button>
               </div>
@@ -2380,11 +2387,20 @@
     function updateCartItemQty(index, delta) {
       const cart = getCart();
       if (!cart[index]) return;
-      const nextVal = (parseInt(cart[index].jumlah) || 1) + delta;
+      const item = cart[index];
+      const maxCap = (item.tersedia !== undefined && item.maks !== undefined)
+        ? Math.max(1, Math.min(parseInt(item.tersedia, 10) || 1, parseInt(item.maks, 10) || 2))
+        : (item.tersedia !== undefined ? Math.max(1, parseInt(item.tersedia, 10) || 1) : null);
+      const nextVal = (parseInt(item.jumlah, 10) || 1) + delta;
       if (nextVal < 1) {
         cart.splice(index, 1);
+      } else if (maxCap !== null && nextVal > maxCap) {
+        item.jumlah = maxCap;
+        if (window.showSystemToast) {
+          window.showSystemToast('Jumlah maksimal untuk barang ini adalah ' + maxCap + ' unit (sesuai stok ready & kuota).', 'warning');
+        }
       } else {
-        cart[index].jumlah = nextVal;
+        item.jumlah = nextVal;
       }
       saveCart(cart);
       renderCartUI();
