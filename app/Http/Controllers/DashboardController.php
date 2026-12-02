@@ -849,14 +849,6 @@ class DashboardController extends Controller
     }
 
     /**
-     * Halaman 2: Layanan & Katalog Peminjaman Sarpras (Alat & Bahan)
-     */
-    public function mahasiswaPeminjaman(Request $request)
-    {
-        return $this->mahasiswaPeminjamanAlat($request);
-    }
-
-    /**
      * 2.A Katalog Alat & Bahan Laboratorium (Sesuai Figma Sub-menu Alat dan Bahan)
      */
     public function mahasiswaPeminjamanAlat(Request $request)

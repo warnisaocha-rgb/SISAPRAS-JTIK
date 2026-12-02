@@ -226,12 +226,6 @@ class AuthController extends Controller
         return $this->redirectSesuaiRole($student);
     }
 
-    // Alias backward-compatible untuk rute atau pemanggil lama
-    public function login(Request $request)
-    {
-        return $this->loginMahasiswa($request);
-    }
-
     // Memproses login khusus Pengelola & Admin
     public function loginStaff(Request $request)
     {
